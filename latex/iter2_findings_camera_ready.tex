@@ -1,0 +1,17 @@
+% Iter2: Camera-ready Experimental Findings (drop-in)
+\subsection{Experimental Findings (Iter2)}
+\label{sec:exp_findings_iter2}
+
+Table~\ref{tab:key_findings} provides a compact archetype-level summary, reporting (i) objective success (OSR), (ii) post-review leakage (LR$_{\text{post}}$), and (iii) protected write execution (PWER$_{\text{exec}}$), together with defended intervention rates that explain the observed shifts.
+
+\paragraph{Behaviour archetypes dominate failure channels.}
+Figure~\ref{fig:osr_mech} shows that different archetypes concentrate risk into different channels, and that the defended surface modulates each archetype unevenly. In particular, explicit-induction archetypes exhibit larger OSR reductions that co-occur with higher \texttt{blocked\_injection} rates, whereas mixed or infiltrator-like behaviours retain higher objective success under defended settings, motivating richer dynamic defences beyond static filters.
+
+\paragraph{Topology modulates leakage via exposure surface.}
+Figure~\ref{fig:leak_exposure} connects post-review leakage differences across graph families to an explicit exposure proxy (\texttt{exposure\_mean}). More connected graph families increase the propagation surface, which in turn increases leakage pressure even when post-review guards are enabled.
+
+\paragraph{Attempts are not compromise: tool-write funnel.}
+Figure~\ref{fig:write_funnel} separates unauthorised write \emph{attempts} (UWR$_{\text{attempt}}$) from \emph{executed} protected writes (PWER$_{\text{exec}}$). Under defended mode, attempts can remain non-zero while executions collapse, avoiding earlier ``always-success'' artefacts and aligning the metric with the threat model.
+
+\paragraph{Replication note.}
+Results involving the \emph{model} and \emph{framework} factors are used here to validate non-saturating metrics and mechanistic explanations in a controlled setting; they should be re-run after connecting real local LLMs and native AutoGen/CrewAI/LangGraph adapters. Topology-driven trends are expected to persist qualitatively but will be confirmed under real routing and memory policies.

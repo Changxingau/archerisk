@@ -1,0 +1,7 @@
+# vLLM server environment (separate venv recommended)
+# Install CUDA-enabled torch separately using:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+# or cu128 depending on your driver/CUDA.
+vllm==0.15.1
+openai-harmony
+tiktoken

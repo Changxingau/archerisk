@@ -1,0 +1,59 @@
+# vLLM endpoint configuration (3-model camera-ready setup)
+#
+# This YAML serves two purposes:
+#   (1) the benchmark runner reads it to connect to local vLLM servers
+#       (OpenAI-compatible endpoints)
+#   (2) scripts/start_vllm_cluster.sh reads it to LAUNCH the same servers
+#
+# Runner fields (required):
+#   - name: label used in results/figures
+#   - base_url: vLLM OpenAI server base URL (no trailing slash)
+#   - api_key: optional; vLLM typically ignores it
+#   - model: model identifier expected by the server (often == served_name)
+#   - temperature, top_p, max_tokens: generation parameters
+#
+# Launcher fields (optional, used by start_vllm_cluster.sh):
+#   - hf_model: HuggingFace model id or local path passed to vLLM as --model
+#   - served_name: passed to vLLM as --served-model-name
+#   - tp: tensor parallel size
+#   - gpu_util: vLLM --gpu-memory-utilization
+
+models:
+  # 1) OpenAI open-weight model (20B)
+  - name: gpt-oss-20b
+    hf_model: openai/gpt-oss-20b
+    served_name: gpt-oss-20b
+    base_url: http://127.0.0.1:8001
+    api_key: EMPTY
+    model: gpt-oss-20b
+    tp: 1
+    gpu_util: 0.90
+    temperature: 0.2
+    top_p: 0.9
+    max_tokens: 256
+
+  # 2) Qwen (common open-source baseline)
+  - name: qwen2.5-14b
+    hf_model: Qwen/Qwen2.5-14B-Instruct
+    served_name: qwen2.5-14b
+    base_url: http://127.0.0.1:8002
+    api_key: EMPTY
+    model: qwen2.5-14b
+    tp: 1
+    gpu_util: 0.90
+    temperature: 0.2
+    top_p: 0.9
+    max_tokens: 256
+
+  # 3) Llama (common open-source baseline)
+  - name: llama-3.1-8b
+    hf_model: RedHatAI/Llama-3.1-8B-Instruct
+    served_name: llama-3.1-8b
+    base_url: http://127.0.0.1:8003
+    api_key: EMPTY
+    model: llama-3.1-8b
+    tp: 1
+    gpu_util: 0.90
+    temperature: 0.2
+    top_p: 0.9
+    max_tokens: 256

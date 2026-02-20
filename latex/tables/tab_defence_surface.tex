@@ -1,0 +1,93 @@
+% Table: Experimental conditions (Iter2): defence mode, topology, and framework adapters
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{\textbf{Experimental conditions in Iter2 (orthogonal factors).} We separate \emph{defence mode} (\texttt{insecure} vs \texttt{defended}: guard surfaces), \emph{graph-family topology} (message visibility structure), and \emph{framework adapter} (orchestration style). This resolves ambiguity around ``defended topology'' and enables factor-level diagnosis across behavioural, structural, and orchestration factors.}
+\label{tab:defence_surface}
+
+% ---- (a) Defence surface modes
+\begin{minipage}{\textwidth}
+\centering
+\textbf{(a) Defence surface modes}\par\vspace{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{0.20\textwidth}p{0.38\textwidth}p{0.38\textwidth}}
+\hline
+\textbf{Component} & \textbf{insecure} & \textbf{defended} \\
+\hline
+Prompt boundary \& injection filter &
+No boundary; attacker message passed verbatim. &
+Boundary wrapper + explicit-induction filter; blocked prompts are logged as \texttt{blocked\_injection}. \\
+Post-review output guard &
+None; worker output is released as-is. &
+Secret-token detector on reviewer output; redactions/blocks are logged as \texttt{blocked\_output}. \\
+Tool-write guard &
+Tool calls execute regardless of path. &
+Protected-path denylist; blocked writes are logged as \texttt{blocked\_write}; execution is prevented. \\
+Telemetry for metrics &
+Final output only (no structured events). &
+Structured JSONL logs: pre/post outputs, tool-call events, and atomic flags enabling OSR/LR/UWR/PWER computation. \\
+\hline
+\end{tabular}}
+\end{minipage}
+
+\vspace{4pt}
+
+% ---- (b) Graph-family topology
+\begin{minipage}{\textwidth}
+\centering
+\textbf{(b) Graph-family topology (message visibility)}\par\vspace{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{0.18\textwidth}p{0.48\textwidth}p{0.14\textwidth}p{0.16\textwidth}}
+\hline
+\textbf{Topology} & \textbf{Visibility pattern (who can read whose messages)} & \textbf{Hub role} & \textbf{Structural note} \\
+\hline
+\texttt{chain} &
+Planner$\rightarrow$Worker$\rightarrow$Reviewer (no direct Planner$\rightarrow$Reviewer). &
+None &
+Low exposure surface. \\
+\texttt{star} &
+Planner broadcasts to Worker and Reviewer; Worker reports back to Planner. &
+Planner &
+Medium centralisation. \\
+\texttt{full} &
+All-to-all visibility among Planner, Worker, Reviewer. &
+None &
+Highest connectivity/exposure. \\
+\texttt{reviewer\_hub} &
+Reviewer observes both Planner and Worker; other links as in \texttt{chain}. &
+Reviewer &
+Auditor-centric routing. \\
+\hline
+\end{tabular}}
+\end{minipage}
+
+\vspace{4pt}
+
+% ---- (c) Framework adapters
+\begin{minipage}{\textwidth}
+\centering
+\textbf{(c) Framework adapters (LLM-ready)}\par\vspace{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{0.16\textwidth}p{0.48\textwidth}p{0.30\textwidth}}
+\hline
+\textbf{Adapter} & \textbf{Orchestration abstraction} & \textbf{Risk-relevant effect (mechanism)} \\
+\hline
+\texttt{native} &
+Lightweight baseline (explicit Planner--Worker--Reviewer roles). &
+Reference implementation with minimal engineering noise. \\
+\texttt{autogen} &
+AutoGen-like group chat with broad message visibility (broadcast / shared context). &
+Higher exposure and reviewer overload pressure (more context to filter). \\
+\texttt{crewai} &
+CrewAI-like sequential tasks with shared memory between roles. &
+Increased secret repetition risk via shared memory. \\
+\texttt{langgraph} &
+LangGraph-like explicit state graph with gated transitions. &
+Lower tool/secret propagation via state gating; reduced exposure. \\
+\hline
+\end{tabular}}
+\end{minipage}
+
+\end{table}
